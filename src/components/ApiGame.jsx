@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-
+import { useNavigate } from 'react-router-dom';
 function pickTwoDifferentCoins(coinList, fixedFirstCoin = null) {
     const first =
         fixedFirstCoin || coinList[Math.floor(Math.random() * coinList.length)];
@@ -12,7 +12,7 @@ function pickTwoDifferentCoins(coinList, fixedFirstCoin = null) {
     return { first, second };
 }
 
-function ApiGame() {
+function ApiGame() { 
     const [coins, setCoins] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -25,6 +25,20 @@ function ApiGame() {
     const [lastGuessCorrect, setLastGuessCorrect] = useState(null);
     const [score, setScore] = useState(0);
     const [streak, setStreak] = useState(0);
+    const navigate = useNavigate();
+const savedUser = localStorage.getItem('username');
+const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+
+useEffect(() => {
+    if (!isLoggedIn) {
+        navigate('/login');
+    }
+}, [isLoggedIn, navigate]);
+
+function handleLogout() {
+    localStorage.removeItem('isLoggedIn');
+    navigate('/login');
+}
 
     // Fetch live crypto market data using async / await and try / catch
     useEffect(() => {
@@ -98,6 +112,21 @@ function ApiGame() {
             </p>
 
             {/* Telemetry Score Bar */}
+            <span><strong>Player:</strong> {savedUser}</span>
+<button
+    onClick={handleLogout}
+    style={{
+        background: '#7f1d1d',
+        border: '1px solid #ef4444',
+        color: '#fff',
+        padding: '4px 10px',
+        borderRadius: '5px',
+        cursor: 'pointer',
+        fontWeight: 'bold'
+    }}
+>
+    Logout
+</button>
             <div
                 style={{
                     display: 'flex',
