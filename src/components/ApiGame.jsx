@@ -26,15 +26,17 @@ function ApiGame() {
     const [score, setScore] = useState(0);
     const [streak, setStreak] = useState(0);
 
-    // Fetch live crypto market data on mount and when re-fetched
+    // Fetch live crypto market data using async / await and try / catch
     useEffect(() => {
-        setLoading(true);
-        setError(null);
+        async function fetchMarketData() {
+            setLoading(true);
+            setError(null);
 
-        fetch(
-            'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=25&page=1&sparkline=false'
-        )
-            .then((response) => {
+            try {
+                const response = await fetch(
+                    'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=25&page=1&sparkline=false'
+                );
+
                 if (!response.ok) {
                     throw new Error(
                         response.status === 429
@@ -42,21 +44,23 @@ function ApiGame() {
                             : 'Failed to fetch live market data.'
                     );
                 }
-                return response.json();
-            })
-            .then((data) => {
+
+                const data = await response.json();
                 setCoins(data);
+
                 const { first, second } = pickTwoDifferentCoins(data);
                 setCoinA(first);
                 setCoinB(second);
                 setRevealed(false);
                 setLastGuessCorrect(null);
-                setLoading(false);
-            })
-            .catch((err) => {
+            } catch (err) {
                 setError(err.message);
+            } finally {
                 setLoading(false);
-            });
+            }
+        }
+
+        fetchMarketData();
     }, [fetchCount]);
 
     function handleGuess(direction) {
@@ -234,7 +238,7 @@ function ApiGame() {
                             ) : (
                                 <div style={{ marginTop: '14px' }}>
                                     <p style={{ color: '#9ca3af', fontSize: '0.85rem' }}>
-                                        MARKET CAP (RANK #{coinB.market_cap_rank})
+MARKET CAP (RANK #{coinB.market_cap_rank})
                                     </p>
                                     <p
                                         style={{
